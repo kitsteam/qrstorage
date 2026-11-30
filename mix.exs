@@ -43,7 +43,7 @@ defmodule Qrstorage.MixProject do
       {:phoenix_view, "2.0.4"},
       {:phoenix_live_reload, "1.7.0", only: :dev},
       {:phoenix_live_dashboard, "0.9.1"},
-      {:phoenix_live_view, "1.2.13"},
+      {:phoenix_live_view, "1.2.15"},
       {:lazy_html, "0.1.14", only: :test},
       {:esbuild, "0.10.1", runtime: Mix.env() == :dev},
       {:dart_sass, "0.8.0", runtime: Mix.env() == :dev},
