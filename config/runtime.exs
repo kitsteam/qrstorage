@@ -94,7 +94,10 @@ if config_env() == :prod || config_env() == :dev do
          {schedule, Qrstorage.Worker.RemoveCodesWorker}
        ]}
     ],
-    queues: [default: 1]
+    queues: [default: 1, backfill: 1]
+
+  # moves legacy audio files to random storage keys, see docs/adr/0003:
+  config :qrstorage, :enqueue_audio_storage_key_backfill, true
 end
 
 # configure tts and translation:

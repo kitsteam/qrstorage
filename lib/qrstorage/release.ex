@@ -10,6 +10,12 @@ defmodule Qrstorage.Release do
     end
   end
 
+  def backfill_audio_storage_keys do
+    load_app()
+    {:ok, _} = Application.ensure_all_started(@app)
+    Qrstorage.Services.AudioStorageKeyBackfill.run()
+  end
+
   def rollback(repo, version) do
     load_app()
     {:ok, _, _} = Ecto.Migrator.with_repo(repo, &Ecto.Migrator.run(&1, :down, to: version))

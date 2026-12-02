@@ -25,7 +25,14 @@ defmodule Qrstorage.Application do
     # See https://hexdocs.pm/elixir/Supervisor.html
     # for other strategies and supported options
     opts = [strategy: :one_for_one, name: Qrstorage.Supervisor]
-    Supervisor.start_link(children, opts)
+
+    with {:ok, supervisor} <- Supervisor.start_link(children, opts) do
+      if Application.get_env(:qrstorage, :enqueue_audio_storage_key_backfill, false) do
+        Qrstorage.Worker.BackfillAudioStorageKeysWorker.enqueue()
+      end
+
+      {:ok, supervisor}
+    end
   end
 
   # Tell Phoenix to update the endpoint configuration
