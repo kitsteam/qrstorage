@@ -54,6 +54,22 @@ defmodule Qrstorage.Services.AudioStorageKeyBackfillTest do
     assert Repo.get!(QrCode, qr_code.id).audio_storage_key == nil
   end
 
+  test "ignores old audio codes whose file is still stored in the database" do
+    qr_code =
+      Repo.insert!(%QrCode{
+        text: "a",
+        content_type: :audio,
+        tts: true,
+        dots_type: :dots,
+        delete_after_months: 1,
+        audio_file: "file from database"
+      })
+
+    # no object storage calls expected
+    assert %{migrated: 0, failed: 0} = AudioStorageKeyBackfill.run()
+    assert Repo.get!(QrCode, qr_code.id).audio_storage_key == nil
+  end
+
   test "is a no-op when all codes have a key" do
     assert %{migrated: 0, failed: 0} = AudioStorageKeyBackfill.run()
   end

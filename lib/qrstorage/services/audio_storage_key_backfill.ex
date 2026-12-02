@@ -44,10 +44,14 @@ defmodule Qrstorage.Services.AudioStorageKeyBackfill do
   defp count(:ok, acc), do: %{acc | migrated: acc.migrated + 1}
   defp count(:error, acc), do: %{acc | failed: acc.failed + 1}
 
+  # Oldest tts codes keep their audio in the `audio_file` db column and have no object to move. The controller serves
+  # them from the column, so they are excluded here.
   defp legacy_codes do
     Repo.all(
       from q in QrCode,
-        where: is_nil(q.audio_storage_key) and (q.content_type == :recording or (q.content_type == :audio and q.tts)),
+        where:
+          is_nil(q.audio_storage_key) and
+            (q.content_type == :recording or (q.content_type == :audio and q.tts and is_nil(q.audio_file))),
         order_by: q.inserted_at,
         limit: ^@batch_size
     )
