@@ -45,6 +45,17 @@ defmodule QrstorageRemoveCodesWorkerTest do
       assert Repo.get(QrCode, overdue_tts_code.id) == nil
     end
 
+    test "perform/1 deletes files by their random storage key" do
+      key = Ecto.UUID.generate()
+      code = overdue_qr_code(@valid_recording_attrs)
+      code |> QrCode.changeset_with_audio_storage_key(key) |> Repo.update!()
+
+      mockStorageServiceDeleteAllSuccess([code], ["audio/recording/#{key}.mp3"])
+
+      assert :ok = perform_job(Qrstorage.Worker.RemoveCodesWorker, %{})
+      assert Repo.get(QrCode, code.id) == nil
+    end
+
     test "perform/1 deletes recording files from object storage when code is deleted" do
       overdue_recording_code = overdue_qr_code(@valid_recording_attrs)
 

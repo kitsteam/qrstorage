@@ -34,6 +34,7 @@ defmodule Qrstorage.QrCodes.QrCode do
     field :translated_text, :string
     field :audio_file, :binary
     field :audio_file_type, :string
+    field :audio_storage_key, Ecto.UUID
     field :language, Ecto.Enum, values: @languages
     field :color, Ecto.Enum, values: @colors
     field :hide_text, :boolean, default: true
@@ -78,6 +79,19 @@ defmodule Qrstorage.QrCodes.QrCode do
     |> validate_inclusion(:audio_file_type, @valid_audio_file_types)
     |> validate_link(:text)
     |> validate_required([:text, :delete_after_months, :content_type, :dots_type])
+  end
+
+  @doc """
+  Key under which the audio file is stored in the object storage. It is random and unrelated to the
+  public qr code id. Codes that have not been migrated yet fall back to the legacy key (the qr code id).
+  """
+  def storage_key(%__MODULE__{audio_storage_key: nil, id: id}), do: id
+  def storage_key(%__MODULE__{audio_storage_key: key}), do: key
+
+  def changeset_with_audio_storage_key(qr_code, key) do
+    qr_code
+    |> change(%{audio_storage_key: key})
+    |> unique_constraint(:audio_storage_key)
   end
 
   def store_audio_file(qr_code, attrs) do
