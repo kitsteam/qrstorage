@@ -29,6 +29,7 @@ npm-debug.log
 
 # The directory NPM downloads your dependencies sources to.
 /assets/node_modules/
+.pnpm-store/
 
 # Since we are building assets from assets/,
 # we ignore css/jss generated in /priv/static, except static css files from kits
