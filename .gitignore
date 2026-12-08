@@ -24,11 +24,15 @@ erl_crash.dump
 # Ignore package tarball (built via "mix hex.build").
 qrstorage-*.tar
 
-# If NPM crashes, it generates a log, let's ignore it too.
+# If a node package manager crashes, it may generate a log, let's ignore it too.
 npm-debug.log
+pnpm-debug.log
 
-# The directory NPM downloads your dependencies sources to.
+# The directory node packages are installed into.
 /assets/node_modules/
+
+# Local pnpm content-addressable store
+/.pnpm-store/
 
 # Since we are building assets from assets/,
 # we ignore css/jss generated in /priv/static, except static css files from kits

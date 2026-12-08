@@ -51,6 +51,8 @@ erl_crash.dump
 logs
 *.log
 assets/npm-debug.log*
+assets/pnpm-debug.log*
+/.pnpm-store/
 assets/yarn-debug.log*
 assets/yarn-error.log*
 

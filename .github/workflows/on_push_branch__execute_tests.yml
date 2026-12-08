@@ -149,3 +149,31 @@ jobs:
           restore-keys: ${{ runner.os }}-mix-v4
 
       - run: mix sobelow --config
+
+  # Fails on high or critical advisories in the frontend production packages.
+  check_frontend_audit:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Keep the pnpm version in sync with assets/package.json and the Dockerfile.
+      - name: Install pinned pnpm
+        run: npm install -g corepack && corepack enable && corepack prepare pnpm@11.29.0 --activate
+
+      - run: pnpm --dir assets install --frozen-lockfile
+      - run: pnpm --dir assets audit --audit-level=high --prod
+
+  # Fails on pull requests that add a dependency with a high or critical advisory
+  # or a license that is not on the allow-list.
+  dependency_review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+        with:
+          fail-on-severity: high
+          allow-licenses: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, CC0-1.0, Unlicense, BlueOak-1.0.0, Zlib, CC-BY-4.0
