@@ -47,7 +47,7 @@ RUN apt-get update && apt-get install -y nodejs \
 
 # Install pnpm via Corepack (keep in sync with packageManager in assets/package.json).
 # Corepack is no longer bundled with Node 25+, so install it first.
-ENV PNPM_VERSION=11.29.0
+ENV PNPM_VERSION=12.25.1
 RUN npm install -g corepack && corepack enable && corepack prepare pnpm@$PNPM_VERSION --activate
 
 # Set the locale

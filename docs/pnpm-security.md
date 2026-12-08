@@ -1,6 +1,6 @@
 # pnpm security policy (frontend packages)
 
-The frontend packages in `assets/` (Bootstrap, Quill, ...) are installed with a pinned pnpm 11
+The frontend packages in `assets/` (Bootstrap, Quill, ...) are installed with a pinned pnpm 12
 release. The safeguards below are modeled on the policy of the
 [teammapper](https://github.com/b310-digital/teammapper/blob/main/docs/pnpm-security.md) project and
 are configured in `assets/pnpm-workspace.yaml`.

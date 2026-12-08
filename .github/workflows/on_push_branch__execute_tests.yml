@@ -159,7 +159,7 @@ jobs:
 
       # Keep the pnpm version in sync with assets/package.json and the Dockerfile.
       - name: Install pinned pnpm
-        run: npm install -g corepack && corepack enable && corepack prepare pnpm@11.29.0 --activate
+        run: npm install -g corepack && corepack enable && corepack prepare pnpm@12.25.1 --activate
 
       - run: pnpm --dir assets install --frozen-lockfile
       - run: pnpm --dir assets audit --audit-level=high --prod
