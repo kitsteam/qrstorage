@@ -157,6 +157,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # Keep the Node major in sync with NODE_MAJOR in the Dockerfile (the runner image ships an older Node).
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+
       # Keep the pnpm version in sync with assets/package.json and the Dockerfile.
       - name: Install pinned pnpm
         run: npm install -g corepack && corepack enable && corepack prepare pnpm@12.25.1 --activate
