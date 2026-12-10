@@ -25,8 +25,8 @@ the file, so a file can briefly look orphaned.
 
 We will add a read-only audit that runs weekly as an Oban cron job
 (`Qrstorage.Worker.AuditAudioStorageWorker`, Thursday 12:00 UTC, own `audit`
-queue so it can't block `RemoveCodesWorker`) and can also be run on demand as a
-release task: `bin/qrstorage eval "Qrstorage.Release.audit_audio_storage()"`.
+queue so it can't block `RemoveCodesWorker`). The schedule is configurable via
+an env var.
 
 - It lists all objects under `audio/` (new `ObjectStorageService.list_objects/2`,
   paginated via `ExAws.stream!/1`) and looks the ids up in the DB in batches of
@@ -37,9 +37,7 @@ release task: `bin/qrstorage eval "Qrstorage.Release.audit_audio_storage()"`.
 - Files younger than a grace period (default 60 min) are skipped and counted.
 - The worker logs the report (`warning` if there are orphans or unrecognized
   keys, `info` otherwise) and returns an error if the listing fails, so Oban
-  retries. The release task prints it to stdout. Nothing is deleted.
-- The release task starts only `hackney`, `ex_aws` and the repo, not the
-  endpoint or Oban, so it can run next to the live app.
+  retries. Nothing is deleted.
 
 ## Alternatives considered
 
@@ -50,7 +48,7 @@ release task: `bin/qrstorage eval "Qrstorage.Release.audit_audio_storage()"`.
   and needs no auth, but adds a bucket listing and DB load to every deploy, and
   memory grows with the number of codes.
 - **Release task only (manual):** the first version, but drift is only noticed
-  when someone remembers to run it.
+  when someone remembers to run it. Removed in favor of the cron job.
 - **Bucket lifecycle policy or external script (`aws s3 ls` + `comm` on a DB
   dump):** lifecycle rules can't see the database, and a script duplicates the
   key and type logic outside the code base and needs DB access from outside.
