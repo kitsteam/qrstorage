@@ -17,11 +17,10 @@ defmodule Qrstorage.Services.StorageAudit do
     * `:checked` - number of audio files compared with the database
     * `:orphans` - keys without a qr code (or whose qr code has a different content type)
     * `:unrecognized` - keys that don't follow the `audio/<type>/<uuid>.<ext>` scheme
-    * `:skipped_recent` - files younger than `grace_minutes`, ignored because an upload or deletion could be in flight
   """
-  def find_orphans(grace_minutes \\ 60) do
-    with {:ok, objects} <- StorageService.list_audio_objects() do
-      {:ok, build_report(objects, grace_minutes)}
+  def find_orphans do
+    with {:ok, keys} <- StorageService.list_audio_objects() do
+      {:ok, build_report(keys)}
     end
   end
 
@@ -29,7 +28,6 @@ defmodule Qrstorage.Services.StorageAudit do
     """
     Audio storage audit
       checked files:   #{report.checked}
-      skipped (recent): #{report.skipped_recent}
       orphaned files:  #{length(report.orphans)}
       unrecognized:    #{length(report.unrecognized)}
     #{format_keys("Orphaned files", report.orphans)}#{format_keys("Unrecognized keys", report.unrecognized)}\
@@ -39,13 +37,10 @@ defmodule Qrstorage.Services.StorageAudit do
   defp format_keys(_title, []), do: ""
   defp format_keys(title, keys), do: "\n#{title}:\n" <> Enum.map_join(keys, "\n", &"  #{&1}") <> "\n"
 
-  defp build_report(objects, grace_minutes) do
-    cutoff = DateTime.add(DateTime.utc_now(), -grace_minutes * 60, :second)
-    {recent, old} = Enum.split_with(objects, &recent?(&1, cutoff))
-
+  defp build_report(keys) do
     {parsed, unrecognized} =
-      old
-      |> Enum.reject(&String.ends_with?(&1.key, "/"))
+      keys
+      |> Enum.reject(&String.ends_with?(&1, "/"))
       |> Enum.map(&parse_key/1)
       |> Enum.split_with(&match?({:ok, _, _, _}, &1))
 
@@ -58,18 +53,11 @@ defmodule Qrstorage.Services.StorageAudit do
     %{
       checked: length(parsed),
       orphans: Enum.sort(orphans),
-      unrecognized: unrecognized |> Enum.map(fn {:error, key} -> key end) |> Enum.sort(),
-      skipped_recent: length(recent)
+      unrecognized: unrecognized |> Enum.map(fn {:error, key} -> key end) |> Enum.sort()
     }
   end
 
-  # a missing last_modified is treated as old, so that such files are never silently skipped:
-  defp recent?(%{last_modified: %DateTime{} = last_modified}, cutoff),
-    do: DateTime.compare(last_modified, cutoff) == :gt
-
-  defp recent?(_object, _cutoff), do: false
-
-  defp parse_key(%{key: key}) do
+  defp parse_key(key) do
     case Regex.run(@key_regex, key) do
       [_, folder, id, _ext] -> {:ok, key, folder, String.downcase(id)}
       _ -> {:error, key}

@@ -19,7 +19,7 @@ only be logged or otherwise not publicly reachable.
 
 Facts: the qr code id is part of every object key. `ObjectStorageService` had no
 list operation. The qr code row is created before the upload and deleted before
-the file, so a file can briefly look orphaned.
+the file, so a file can briefly look orphaned while a deletion is in flight.
 
 ## Decision
 
@@ -34,7 +34,6 @@ an env var.
 - A file is an orphan if no qr code has its id, or if the qr code's content type
   doesn't match the folder (`recording` -> `:recording`, `tts` -> `:audio`).
   Keys not matching `audio/<type>/<uuid>.<ext>` are reported as unrecognized.
-- Files younger than a grace period (default 60 min) are skipped and counted.
 - The worker logs the report (`warning` if there are orphans or unrecognized
   keys, `info` otherwise) and returns an error if the listing fails, so Oban
   retries. Nothing is deleted.
@@ -62,6 +61,9 @@ an env var.
 - Bad: orphans are only noticed if someone reads the weekly log or alerts on
   the warning, and up to a week after they appear.
 - Bad: the weekly bucket listing and DB lookups add some load on Thursdays.
+- Bad: there is no grace period for young files, so a deletion running during
+  the audit can report a false orphan. The weekly run makes this unlikely, and
+  the report is only logged, so we accepted it.
 - Bad: cleanup stays manual; the report lists keys only.
 - Bad: expired qr codes not yet removed by `RemoveCodesWorker` still count as
   existing, so their files are not reported.

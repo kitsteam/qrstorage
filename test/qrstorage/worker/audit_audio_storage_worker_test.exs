@@ -7,8 +7,6 @@ defmodule Qrstorage.Worker.AuditAudioStorageWorkerTest do
 
   alias Qrstorage.Worker.AuditAudioStorageWorker
 
-  @old DateTime.add(DateTime.utc_now(), -3, :day)
-
   setup do
     System.put_env("OBJECT_STORAGE_BUCKET", "bucket")
     Logger.configure(level: :info)
@@ -23,7 +21,7 @@ defmodule Qrstorage.Worker.AuditAudioStorageWorkerTest do
 
   test "perform/1 logs a warning with orphaned files" do
     orphan_id = Ecto.UUID.generate()
-    mock_listing([%{key: "audio/tts/#{orphan_id}.mp3", last_modified: @old}])
+    mock_listing(["audio/tts/#{orphan_id}.mp3"])
 
     log = capture_log(fn -> assert :ok = perform_job(AuditAudioStorageWorker, %{}) end)
 
@@ -33,7 +31,7 @@ defmodule Qrstorage.Worker.AuditAudioStorageWorkerTest do
 
   test "perform/1 logs info when everything matches" do
     tts = qr_code_fixture(%{content_type: "audio", language: "de", voice: "female", text: "hi"})
-    mock_listing([%{key: "audio/tts/#{tts.id}.mp3", last_modified: @old}])
+    mock_listing(["audio/tts/#{tts.id}.mp3"])
 
     log = capture_log(fn -> assert :ok = perform_job(AuditAudioStorageWorker, %{}) end)
 

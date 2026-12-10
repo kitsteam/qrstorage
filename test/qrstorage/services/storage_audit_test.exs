@@ -4,8 +4,6 @@ defmodule Qrstorage.Services.StorageAuditTest do
 
   alias Qrstorage.Services.StorageAudit
 
-  @old DateTime.add(DateTime.utc_now(), -3, :day)
-
   defp mock_listing(objects) do
     Qrstorage.Services.ObjectStorage.ObjectStorageServiceMock
     |> expect(:list_objects, fn _bucket, "audio/" -> {:ok, objects} end)
@@ -16,29 +14,26 @@ defmodule Qrstorage.Services.StorageAuditTest do
     :ok
   end
 
-  test "reports files without qr code, with wrong type, unrecognized keys and skips recent files" do
+  test "reports files without qr code, with wrong type, unrecognized keys" do
     tts = qr_code_fixture(%{content_type: "audio", language: "de", voice: "female", text: "hi"})
     orphan_id = Ecto.UUID.generate()
-    recent_id = Ecto.UUID.generate()
 
     mock_listing([
-      %{key: "audio/tts/#{tts.id}.mp3", last_modified: @old},
-      %{key: "audio/recording/#{tts.id}.webm", last_modified: @old},
-      %{key: "audio/recording/#{orphan_id}.webm", last_modified: @old},
-      %{key: "audio/tts/#{recent_id}.mp3", last_modified: DateTime.utc_now()},
-      %{key: "audio/garbage.txt", last_modified: @old}
+      "audio/tts/#{tts.id}.mp3",
+      "audio/recording/#{tts.id}.webm",
+      "audio/recording/#{orphan_id}.webm",
+      "audio/garbage.txt"
     ])
 
     assert {:ok, report} = StorageAudit.find_orphans()
     assert report.checked == 3
-    assert report.skipped_recent == 1
     assert report.unrecognized == ["audio/garbage.txt"]
     assert report.orphans == Enum.sort(["audio/recording/#{tts.id}.webm", "audio/recording/#{orphan_id}.webm"])
   end
 
   test "returns no orphans when everything matches" do
     tts = qr_code_fixture(%{content_type: "audio", language: "de", voice: "female", text: "hi"})
-    mock_listing([%{key: "audio/tts/#{tts.id}.mp3", last_modified: @old}])
+    mock_listing(["audio/tts/#{tts.id}.mp3"])
 
     assert {:ok, %{orphans: [], checked: 1}} = StorageAudit.find_orphans()
   end

@@ -5,7 +5,7 @@ defmodule Qrstorage.Services.ObjectStorage.ObjectStorageService do
               {:error, any()} | {:ok, any()}
 
   @callback list_objects(binary(), binary()) ::
-              {:error, any()} | {:ok, [%{key: binary(), last_modified: DateTime.t() | nil}]}
+              {:error, any()} | {:ok, [binary()]}
 
   # See https://hexdocs.pm/elixir_mock/getting_started.html for why we are doing it this way:
   def get_object(bucket_name, bucket_path), do: impl().get_object(bucket_name, bucket_path)

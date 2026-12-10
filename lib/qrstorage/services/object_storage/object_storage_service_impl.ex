@@ -29,19 +29,10 @@ defmodule Qrstorage.Services.ObjectStorage.ObjectStorageServiceImpl do
     objects =
       S3.list_objects_v2(bucket_name, prefix: prefix)
       |> ExAws.stream!()
-      |> Enum.map(fn object -> %{key: object.key, last_modified: parse_datetime(object[:last_modified])} end)
+      |> Enum.map(& &1.key)
 
     {:ok, objects}
   rescue
     error -> {:error, error}
   end
-
-  defp parse_datetime(value) when is_binary(value) do
-    case DateTime.from_iso8601(value) do
-      {:ok, datetime, _offset} -> datetime
-      _ -> nil
-    end
-  end
-
-  defp parse_datetime(_), do: nil
 end

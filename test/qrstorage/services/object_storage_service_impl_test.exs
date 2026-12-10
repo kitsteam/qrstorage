@@ -43,7 +43,7 @@ defmodule Qrstorage.Services.ObjectStorage.ObjectStorageServiceImplTest do
     contents =
       Enum.map_join(
         keys,
-        &"<Contents><Key>#{&1}</Key><LastModified>2026-11-20T10:00:00.000Z</LastModified><Size>3</Size></Contents>"
+        &"<Contents><Key>#{&1}</Key><Size>3</Size></Contents>"
       )
 
     truncated = if next_token, do: "true", else: "false"
@@ -66,8 +66,7 @@ defmodule Qrstorage.Services.ObjectStorage.ObjectStorageServiceImplTest do
 
     assert {:ok, objects} = ObjectStorageServiceImpl.list_objects("bucket", "audio/")
 
-    assert Enum.map(objects, & &1.key) == ["audio/tts/a.mp3", "audio/recording/b.webm"]
-    assert [%{last_modified: %DateTime{year: 2026, month: 11, day: 20}} | _] = objects
+    assert objects == ["audio/tts/a.mp3", "audio/recording/b.webm"]
     assert_received {:request, _}
     assert_received {:request, _}
   end
