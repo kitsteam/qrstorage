@@ -34,9 +34,9 @@ defmodule Qrstorage.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
-      {:phoenix, "1.8.16"},
+      {:phoenix, "1.8.17"},
       {:phoenix_ecto, "4.7.0"},
-      {:ecto_sql, "3.14.0"},
+      {:ecto_sql, "3.15.0"},
       {:postgrex, "0.23.0"},
       {:phoenix_html, "4.4.0"},
       {:phoenix_html_helpers, "1.0.1"},
@@ -66,7 +66,7 @@ defmodule Qrstorage.MixProject do
       {:sobelow, "0.19.0", only: [:dev, :test], runtime: false},
       {:deepl_ex, "0.4.0"},
       {:tesla, "1.23.0"},
-      {:hackney, "4.12.4"},
+      {:hackney, "4.12.5"},
       {:tzdata, "1.2.2"},
       {:ex_url, "2.0.3"}
     ]
