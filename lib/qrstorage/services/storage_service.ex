@@ -1,26 +1,36 @@
 defmodule Qrstorage.Services.StorageService do
+  alias Qrstorage.QrCodes.QrCode
   alias Qrstorage.Services.ObjectStorage.ObjectStorageService
   alias Qrstorage.Services.Vault
   require Logger
 
-  def get_file_by_type(id, audio_file_type, :recording) do
-    get_recording(id, audio_file_type)
+  # The first argument of the get/store functions is the storage key (see QrCode.storage_key/1), not the qr code id.
+  def get_file_by_type(key, audio_file_type, :recording) do
+    get_recording(key, audio_file_type)
   end
 
-  def get_file_by_type(id, audio_file_type, :audio) do
-    get_tts(id, audio_file_type)
+  def get_file_by_type(key, audio_file_type, :audio) do
+    get_tts(key, audio_file_type)
+  end
+
+  @doc "Generates a random storage key that has no relation to the qr code id."
+  def generate_storage_key, do: Ecto.UUID.generate()
+
+  @doc "Bucket path for a qr code's audio file of the given type (\"recording\" or \"tts\")."
+  def object_path(%QrCode{} = qr_code, type) do
+    bucket_path(audio_filename(QrCode.storage_key(qr_code), qr_code.audio_file_type), type)
   end
 
   # methods for recordings:
-  def get_recording(id, audio_file_type) do
-    get_file(audio_filename(id, audio_file_type), "recording")
+  def get_recording(key, audio_file_type) do
+    get_file(audio_filename(key, audio_file_type), "recording")
   end
 
-  def store_recording(id, audio_file, audio_file_type) when audio_file_type == "audio/webm" do
-    store_file(audio_filename(id, audio_file_type), audio_file, "recording", audio_file_type)
+  def store_recording(key, audio_file, audio_file_type) when audio_file_type == "audio/webm" do
+    store_file(audio_filename(key, audio_file_type), audio_file, "recording", audio_file_type)
   end
 
-  def store_recording(_id, _audio_file, _audio_file_type),
+  def store_recording(_key, _audio_file, _audio_file_type),
     do: {:error, "Audio file type for recording is not webm"}
 
   def delete_recordings(qr_codes) do
@@ -28,15 +38,15 @@ defmodule Qrstorage.Services.StorageService do
   end
 
   # methods for tts:
-  def get_tts(id, audio_file_type) do
-    get_file(audio_filename(id, audio_file_type), "tts")
+  def get_tts(key, audio_file_type) do
+    get_file(audio_filename(key, audio_file_type), "tts")
   end
 
-  def store_tts(id, audio_file, audio_file_type) when audio_file_type == "audio/mp3" do
-    store_file(audio_filename(id, audio_file_type), audio_file, "tts", audio_file_type)
+  def store_tts(key, audio_file, audio_file_type) when audio_file_type == "audio/mp3" do
+    store_file(audio_filename(key, audio_file_type), audio_file, "tts", audio_file_type)
   end
 
-  def store_tts(_id, _audio_file, _audio_file_type),
+  def store_tts(_key, _audio_file, _audio_file_type),
     do: {:error, "Audio file type for TTS is not mp3"}
 
   def delete_tts(qr_codes) do
@@ -103,7 +113,7 @@ defmodule Qrstorage.Services.StorageService do
 
   defp delete_audio_files(qr_codes, path) do
     files_to_delete =
-      Enum.map(qr_codes, fn qr_code -> bucket_path(audio_filename(qr_code.id, qr_code.audio_file_type), path) end)
+      Enum.map(qr_codes, fn qr_code -> object_path(qr_code, path) end)
 
     # If this request fails, we currently need to manually delete the old files. We could also implement a lifecyle policy, so that this cleanup happens automatically:
     case ObjectStorageService.delete_all_objects(bucket_name(), files_to_delete) do
@@ -122,11 +132,11 @@ defmodule Qrstorage.Services.StorageService do
     end
   end
 
-  defp audio_filename(id, audio_file_type) do
+  defp audio_filename(key, audio_file_type) do
     case audio_file_type do
-      "audio/webm" -> id <> ".webm"
+      "audio/webm" -> key <> ".webm"
       # default to mp3
-      _ -> id <> ".mp3"
+      _ -> key <> ".mp3"
     end
   end
 

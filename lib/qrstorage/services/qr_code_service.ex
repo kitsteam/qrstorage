@@ -86,9 +86,11 @@ defmodule Qrstorage.Services.QrCodeService do
   defp add_recording(qr_code, qr_code_params) do
     case RecordingService.extract_recording_from_params(qr_code_params) do
       {:ok, audio_file, audio_file_type} ->
-        case StorageService.store_recording(qr_code.id, audio_file, audio_file_type) do
+        key = StorageService.generate_storage_key()
+
+        case StorageService.store_recording(key, audio_file, audio_file_type) do
           {:ok} ->
-            {:ok, qr_code}
+            save_storage_key(qr_code, key)
 
           {:error, error_message} ->
             Logger.error("Audio file not stored: #{qr_code.id} Error: #{error_message}")
@@ -100,12 +102,26 @@ defmodule Qrstorage.Services.QrCodeService do
     end
   end
 
+  # the link between qr code and audio file is only kept in the database:
+  defp save_storage_key(qr_code, key) do
+    case Repo.update(QrCode.changeset_with_audio_storage_key(qr_code, key)) do
+      {:ok, updated_qr_code} ->
+        {:ok, updated_qr_code}
+
+      {:error, _changeset} ->
+        Logger.error("Audio storage key not saved: #{qr_code.id}")
+        {:error, gettext("Qr code recording not extracted")}
+    end
+  end
+
   defp add_tts(qr_code) do
     case TtsService.text_to_audio(qr_code) do
       {:ok, audio_file, audio_file_type} ->
-        case StorageService.store_tts(qr_code.id, audio_file, audio_file_type) do
+        key = StorageService.generate_storage_key()
+
+        case StorageService.store_tts(key, audio_file, audio_file_type) do
           {:ok} ->
-            {:ok, qr_code}
+            save_storage_key(qr_code, key)
 
           {:error, error_message} ->
             Logger.error("Audio file not stored: #{qr_code.id} Error: #{error_message}")
