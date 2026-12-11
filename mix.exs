@@ -49,7 +49,7 @@ defmodule Qrstorage.MixProject do
       {:dart_sass, "0.8.0", runtime: Mix.env() == :dev},
       {:telemetry_metrics, "1.2.0"},
       {:telemetry_poller, "1.3.0"},
-      {:gettext, "1.0.2"},
+      {:gettext, "1.1.0"},
       {:timex, "4.0.0"},
       {:jason, "1.4.5"},
       {:plug_cowboy, "2.9.0"},
