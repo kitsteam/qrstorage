@@ -36,7 +36,7 @@ defmodule Qrstorage.MixProject do
     [
       {:phoenix, "1.8.16"},
       {:phoenix_ecto, "4.7.0"},
-      {:ecto_sql, "3.14.0"},
+      {:ecto_sql, "3.15.0"},
       {:postgrex, "0.23.0"},
       {:phoenix_html, "4.4.0"},
       {:phoenix_html_helpers, "1.0.1"},
