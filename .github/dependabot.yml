@@ -11,12 +11,13 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
+  # Frontend packages are updated by hand under pnpm's minimumReleaseAge (see
+  # docs/pnpm-security.md). A limit of 0 disables version-update PRs; alerts stay on.
   - package-ecosystem: "npm" # See documentation for possible values
     directory: "/assets" # Location of package manifests
+    open-pull-requests-limit: 0
     schedule:
       interval: "weekly"
-    cooldown:
-      default-days: 7
   - package-ecosystem: "github-actions" # See documentation for possible values
     directory: "/" # Location of package manifests
     schedule:

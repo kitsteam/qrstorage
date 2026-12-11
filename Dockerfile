@@ -45,6 +45,11 @@ RUN apt-get update && apt-get install -y nodejs \
   apt-get clean && \ 
   rm -f /var/lib/apt/lists/*_*
 
+# Install pnpm via Corepack (keep in sync with packageManager in assets/package.json).
+# Corepack is no longer bundled with Node 25+, so install it first.
+ENV PNPM_VERSION=12.25.1
+RUN npm install -g corepack && corepack enable && corepack prepare pnpm@$PNPM_VERSION --activate
+
 # Set the locale
 RUN sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen && locale-gen
 
@@ -66,9 +71,9 @@ FROM base AS development
 COPY mix.exs mix.lock ./
 RUN mix do deps.get
 
-# Install npm packages:
-COPY assets/package.json assets/package-lock.json ./assets/
-RUN npm install --prefix assets
+# Install node packages (fails if the lockfile and manifest differ):
+COPY assets/package.json assets/pnpm-lock.yaml assets/pnpm-workspace.yaml ./assets/
+RUN pnpm --dir assets install --frozen-lockfile
 
 # This is the image we use to build the production image:
 FROM base AS production_builder
@@ -93,11 +98,11 @@ COPY priv priv
 
 COPY lib lib
 
-COPY assets assets
+# Install node packages (fails if the lockfile and manifest differ):
+COPY assets/package.json assets/pnpm-lock.yaml assets/pnpm-workspace.yaml ./assets/
+RUN pnpm --dir assets install --frozen-lockfile
 
-# Install npm packages:
-COPY assets/package.json assets/package-lock.json ./assets/
-RUN npm install --prefix assets
+COPY assets assets
 
 # compile assets
 RUN mix assets.deploy
