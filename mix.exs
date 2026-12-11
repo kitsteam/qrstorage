@@ -60,7 +60,7 @@ defmodule Qrstorage.MixProject do
       {:mox, "1.3.2", only: :test},
       {:logger_json, "7.0.4"},
       {:ex_aws, "2.7.0"},
-      {:ex_aws_s3, "2.5.9"},
+      {:ex_aws_s3, "2.6.1"},
       {:sweet_xml, "0.7.5"},
       {:cloak, "1.1.4"},
       {:sobelow, "0.19.0", only: [:dev, :test], runtime: false},
