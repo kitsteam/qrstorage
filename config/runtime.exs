@@ -86,15 +86,19 @@ end
 if config_env() == :prod || config_env() == :dev do
   schedule = if config_env() == :prod, do: "@midnight", else: "* * * * *"
 
+  # cron expression (UTC) for the audio storage audit, defaults to weekly, thursday 12:00 UTC
+  audit_schedule = String.trim(System.get_env("AUDIT_AUDIO_STORAGE_CRON") || "0 12 * * 4")
+
   config :qrstorage, Oban,
     repo: Qrstorage.Repo,
     plugins: [
       {Oban.Plugins.Cron,
        crontab: [
-         {schedule, Qrstorage.Worker.RemoveCodesWorker}
+         {schedule, Qrstorage.Worker.RemoveCodesWorker},
+         {audit_schedule, Qrstorage.Worker.AuditAudioStorageWorker}
        ]}
     ],
-    queues: [default: 1]
+    queues: [default: 1, audit: 1]
 end
 
 # configure tts and translation:
