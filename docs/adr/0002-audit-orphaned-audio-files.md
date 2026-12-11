@@ -24,9 +24,9 @@ the file, so a file can briefly look orphaned while a deletion is in flight.
 ## Decision
 
 We will add a read-only audit that runs weekly as an Oban cron job
-(`Qrstorage.Worker.AuditAudioStorageWorker`, Thursday 12:00 UTC, own `audit`
-queue so it can't block `RemoveCodesWorker`). The schedule is configurable via
-an env var.
+(`Qrstorage.Worker.AuditAudioStorageWorker`, e.g. Thursday 12:00 UTC, own `audit`
+queue so it can't block `RemoveCodesWorker`). The schedule is set via the env
+var `AUDIT_AUDIO_STORAGE_CRON`; the job is disabled if it is unset or empty.
 
 - It lists all objects under `audio/` (new `ObjectStorageService.list_objects/2`,
   paginated via `ExAws.stream!/1`) and looks the ids up in the DB in batches of

@@ -86,17 +86,17 @@ end
 if config_env() == :prod || config_env() == :dev do
   schedule = if config_env() == :prod, do: "@midnight", else: "* * * * *"
 
-  # cron expression (UTC) for the audio storage audit, defaults to weekly, thursday 12:00 UTC
-  audit_schedule = String.trim(System.get_env("AUDIT_AUDIO_STORAGE_CRON") || "0 12 * * 4")
+  # cron expression (UTC) for the audio storage audit, e.g. "0 12 * * 4" for weekly, thursday 12:00 UTC.
+  # The audit is disabled if the variable is not set or empty.
+  audit_schedule = String.trim(System.get_env("AUDIT_AUDIO_STORAGE_CRON") || "")
+
+  audit_crontab =
+    if audit_schedule == "", do: [], else: [{audit_schedule, Qrstorage.Worker.AuditAudioStorageWorker}]
 
   config :qrstorage, Oban,
     repo: Qrstorage.Repo,
     plugins: [
-      {Oban.Plugins.Cron,
-       crontab: [
-         {schedule, Qrstorage.Worker.RemoveCodesWorker},
-         {audit_schedule, Qrstorage.Worker.AuditAudioStorageWorker}
-       ]}
+      {Oban.Plugins.Cron, crontab: [{schedule, Qrstorage.Worker.RemoveCodesWorker}] ++ audit_crontab}
     ],
     queues: [default: 1, audit: 1]
 end
