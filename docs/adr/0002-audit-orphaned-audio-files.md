@@ -35,8 +35,9 @@ an env var.
   doesn't match the folder (`recording` -> `:recording`, `tts` -> `:audio`).
   Keys not matching `audio/<type>/<uuid>.<ext>` are reported as unrecognized.
 - The worker logs the report (`warning` if there are orphans or unrecognized
-  keys, `info` otherwise) and returns an error if the listing fails, so Oban
-  retries. Nothing is deleted.
+  keys, `info` otherwise) and returns an error if the listing fails. The job
+  is not retried (`max_attempts: 1`); the next weekly run tries again. Nothing
+  is deleted.
 
 ## Alternatives considered
 

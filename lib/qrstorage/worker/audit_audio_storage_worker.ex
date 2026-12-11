@@ -3,7 +3,7 @@ defmodule Qrstorage.Worker.AuditAudioStorageWorker do
   Weekly read-only check for audio files in the object storage that have no matching qr code.
   The result is only logged, nothing is deleted. See docs/adr/0002-audit-orphaned-audio-files.md.
   """
-  use Oban.Worker, queue: :audit, unique: [fields: [:worker], period: 60]
+  use Oban.Worker, queue: :audit, max_attempts: 1, unique: [fields: [:worker], period: 60]
 
   alias Qrstorage.Services.StorageAudit
 
