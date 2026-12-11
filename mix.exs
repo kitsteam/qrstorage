@@ -59,7 +59,7 @@ defmodule Qrstorage.MixProject do
       {:fast_html, "2.5.0"},
       {:mox, "1.3.2", only: :test},
       {:logger_json, "7.0.4"},
-      {:ex_aws, "2.7.0"},
+      {:ex_aws, "2.8.3"},
       {:ex_aws_s3, "2.5.9"},
       {:sweet_xml, "0.7.5"},
       {:cloak, "1.1.4"},
