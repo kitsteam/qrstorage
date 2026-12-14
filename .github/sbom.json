@@ -1,0 +1,11 @@
+{
+  "supplier": { "name": "b310 digital", "url": "https://b310.de" },
+  "license": "AGPL-3.0-only",
+  "images": [
+    {
+      "name": "qrstorage",
+      "image": "ghcr.io/b310-digital/qrstorage",
+      "requiredPackages": ["ecto_sql", "bootstrap"]
+    }
+  ]
+}

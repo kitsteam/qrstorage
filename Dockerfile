@@ -95,6 +95,19 @@ COPY assets assets
 # compile assets
 RUN mix assets.deploy
 
+# The bundle contains no package.json, so pnpm writes the frontend packages to
+# a CycloneDX file for the SBOM scanner. jq strips the email addresses of the
+# authors.
+RUN apk add --no-cache jq
+COPY .github/scripts/sbom/strip-emails.jq /tmp/strip-emails.jq
+RUN mkdir -p /sbom-manifests \
+  && cd assets \
+  && pnpm sbom --prod --sbom-format cyclonedx --sbom-type application \
+    --out /tmp/qrstorage-frontend.raw.cdx.json \
+  && jq -f /tmp/strip-emails.jq /tmp/qrstorage-frontend.raw.cdx.json \
+    > /sbom-manifests/qrstorage-frontend.cdx.json \
+  && rm /tmp/qrstorage-frontend.raw.cdx.json
+
 # Compile the release
 RUN mix compile
 
@@ -103,6 +116,22 @@ COPY config/runtime.exs config/
 
 COPY rel rel
 RUN mix release
+
+# The sbom package writes the production Hex packages, Erlang/OTP and Elixir
+# to a CycloneDX file. sbom is a development dependency, so the task runs with
+# MIX_ENV=dev, after the release. The compile is its own command, because the
+# task fails to start when Mix compiles in the same call. The scanner prefixes
+# each package name with its group, such as hexpm/phoenix, so jq drops the
+# groups.
+COPY config/dev.exs config/
+RUN MIX_ENV=dev mix deps.get --only dev \
+  && MIX_ENV=dev mix compile \
+  && MIX_ENV=dev mix sbom.cyclonedx --only prod --no-enhance-metadata \
+    --no-vulnerabilities --output /tmp/qrstorage-backend.raw.cdx.json \
+  && jq 'del(.metadata.component.group, .components[].group)' \
+    /tmp/qrstorage-backend.raw.cdx.json \
+    | jq -f /tmp/strip-emails.jq > /sbom-manifests/qrstorage-backend.cdx.json \
+  && rm /tmp/qrstorage-backend.raw.cdx.json
 
 # start a new build stage so that the final image will only contain
 # the compiled release and other runtime necessities
@@ -124,6 +153,7 @@ ENV MIX_ENV="prod"
 
 # Only copy the final release from the build stage
 COPY --from=production_builder --chown=10001:10001 /app/_build/${MIX_ENV}/rel/qrstorage ./
+COPY --from=production_builder /sbom-manifests/ /usr/share/qrstorage/
 
 USER 10001
 
