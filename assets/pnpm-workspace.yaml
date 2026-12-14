@@ -1,0 +1,21 @@
+# Supply-chain safeguards for the frontend packages. See docs/pnpm-security.md.
+
+# New `pnpm add` calls write exact versions.
+saveExact: true
+
+# Refuse package versions published less than 7 days ago (minutes).
+# Exceptions (exact versions only) go in minimumReleaseAgeExclude.
+minimumReleaseAge: 10080
+minimumReleaseAgeExclude: []
+
+# Only these packages may run install scripts; any other dependency with an
+# install script fails the install.
+allowBuilds: {}
+strictDepBuilds: true
+
+# Fail when the installed Node version does not match a package's engines.
+engineStrict: true
+
+# Minimum versions for vulnerable transitive dependencies. Remove an entry once
+# `pnpm why <package>` shows the tree resolves above the vulnerable range.
+overrides: {}

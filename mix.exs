@@ -34,17 +34,17 @@ defmodule Qrstorage.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
-      {:phoenix, "1.8.16"},
+      {:phoenix, "1.8.17"},
       {:phoenix_ecto, "4.7.0"},
-      {:ecto_sql, "3.14.0"},
-      {:postgrex, "0.22.4"},
+      {:ecto_sql, "3.15.0"},
+      {:postgrex, "0.23.0"},
       {:phoenix_html, "4.4.0"},
       {:phoenix_html_helpers, "1.0.1"},
       {:phoenix_view, "2.0.4"},
       {:phoenix_live_reload, "1.7.0", only: :dev},
       {:phoenix_live_dashboard, "0.9.1"},
-      {:phoenix_live_view, "1.2.13"},
-      {:lazy_html, "0.1.14", only: :test},
+      {:phoenix_live_view, "1.2.15"},
+      {:lazy_html, "0.1.16", only: :test},
       {:esbuild, "0.10.1", runtime: Mix.env() == :dev},
       {:dart_sass, "0.8.0", runtime: Mix.env() == :dev},
       {:telemetry_metrics, "1.2.0"},
@@ -61,11 +61,12 @@ defmodule Qrstorage.MixProject do
       {:logger_json, "7.0.4"},
       {:ex_aws, "2.7.0"},
       {:ex_aws_s3, "2.5.9"},
+      {:sweet_xml, "0.7.5"},
       {:cloak, "1.1.4"},
-      {:sobelow, "0.18.1", only: [:dev, :test], runtime: false},
+      {:sobelow, "0.19.0", only: [:dev, :test], runtime: false},
       {:deepl_ex, "0.4.0"},
       {:tesla, "1.23.0"},
-      {:hackney, "4.12.1"},
+      {:hackney, "4.12.5"},
       {:tzdata, "1.2.2"},
       {:ex_url, "2.0.3"}
     ]
@@ -79,7 +80,7 @@ defmodule Qrstorage.MixProject do
   # See the documentation for `Mix` for more info on aliases.
   defp aliases do
     [
-      setup: ["deps.get", "ecto.setup", "cmd npm install --prefix assets"],
+      setup: ["deps.get", "ecto.setup", "cmd pnpm --dir assets install --frozen-lockfile"],
       "ecto.setup": ["ecto.create", "ecto.migrate", "run priv/repo/seeds.exs"],
       "ecto.reset": ["ecto.drop", "ecto.setup"],
       test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"],
