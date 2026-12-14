@@ -115,14 +115,14 @@ ENV LANG=C.UTF-8
 ENV LC_ALL=C.UTF-8
 
 WORKDIR "/app"
-RUN chown nobody /app
+RUN chown 65534:65534 /app
 
 # set runner ENV
 ENV MIX_ENV="prod"
 
 # Only copy the final release from the build stage
-COPY --from=production_builder --chown=nobody:root /app/_build/${MIX_ENV}/rel/qrstorage ./
+COPY --from=production_builder --chown=65534:0 /app/_build/${MIX_ENV}/rel/qrstorage ./
 
-USER nobody
+USER 65534
 
 CMD ["/app/bin/server"]
