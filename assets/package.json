@@ -9,6 +9,7 @@
     "bootstrap": "5.3.9",
     "qr-code-styling": "1.9.2",
     "quill": "2.0.3",
-    "quill-image-compress": "2.0.3"
+    "quill-image-compress": "2.0.3",
+    "sass": "1.108.2"
   }
 }
