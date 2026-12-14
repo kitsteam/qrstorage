@@ -115,14 +115,16 @@ ENV LANG=C.UTF-8
 ENV LC_ALL=C.UTF-8
 
 WORKDIR "/app"
-RUN chown 65534:65534 /app
+# create a dedicated non-root user with a fixed numeric id
+RUN addgroup -g 10001 -S qrstorage && adduser -u 10001 -S -G qrstorage -H -s /sbin/nologin qrstorage
+RUN chown 10001:10001 /app
 
 # set runner ENV
 ENV MIX_ENV="prod"
 
 # Only copy the final release from the build stage
-COPY --from=production_builder --chown=65534:0 /app/_build/${MIX_ENV}/rel/qrstorage ./
+COPY --from=production_builder --chown=10001:10001 /app/_build/${MIX_ENV}/rel/qrstorage ./
 
-USER 65534
+USER 10001
 
 CMD ["/app/bin/server"]
