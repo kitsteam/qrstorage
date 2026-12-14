@@ -21,7 +21,7 @@ Use this only for development and make sure not to commit the file to the reposi
 
 - Get the latest elixir dependencies: `mix do deps.get, deps.compile`
 
-- Get the latest node packages: `npm --prefix assets install`
+- Get the latest node packages: `pnpm --dir assets install --frozen-lockfile` (pnpm is pinned via Corepack: `corepack enable`)
 
 - Setup the database: `mix ecto.setup`
 
