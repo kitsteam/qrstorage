@@ -46,7 +46,6 @@ defmodule Qrstorage.MixProject do
       {:phoenix_live_view, "1.2.15"},
       {:lazy_html, "0.1.16", only: :test},
       {:esbuild, "0.10.1", runtime: Mix.env() == :dev},
-      {:dart_sass, "0.8.0", runtime: Mix.env() == :dev},
       {:telemetry_metrics, "1.2.0"},
       {:telemetry_poller, "1.3.0"},
       {:gettext, "1.0.2"},
@@ -86,7 +85,7 @@ defmodule Qrstorage.MixProject do
       test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"],
       "assets.deploy": [
         "esbuild default --minify",
-        "sass default --no-source-map --style=compressed",
+        "cmd --cd assets pnpm exec sass css/app.scss ../priv/static/assets/app.css --no-source-map --style=compressed",
         "phx.digest"
       ]
     ]
