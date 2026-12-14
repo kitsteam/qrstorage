@@ -10,7 +10,10 @@ minimumReleaseAgeExclude: []
 
 # Only these packages may run install scripts; any other dependency with an
 # install script fails the install.
-allowBuilds: {}
+allowBuilds:
+  # sass dependency: its install script is only a node-gyp fallback; the prebuilt
+  # platform packages (incl. musl) are used instead, so the script is not needed.
+  '@parcel/watcher': false
 strictDepBuilds: true
 
 # Fail when the installed Node version does not match a package's engines.

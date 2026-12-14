@@ -1,61 +1,49 @@
 # See https://hexdocs.pm/phoenix/Mix.Tasks.Phx.Gen.Release.html for more information about this dockerfile.
 # It was generated using mix phx.gen.release
-
-# Find eligible builder and runner images on Docker Hub. We use Ubuntu/Debian instead of
-# Alpine to avoid DNS resolution issues in production.
 #
-# https://hub.docker.com/r/hexpm/elixir/tags?page=1&name=ubuntu
-# https://hub.docker.com/_/ubuntu?tab=tags
-#
+# The build, development and release images are based on Alpine Linux. The release image only
+# contains the libraries the Erlang release links against, which keeps the number of packages
+# that need security updates small.
 #
 # This file is based on these images:
 #
-#   - https://hub.docker.com/r/hexpm/elixir/tags - for the build image
-#   - https://hub.docker.com/_/debian?tab=tags&page=1&name=bullseye-20210902-slim - for the release image
-#   - https://pkgs.org/ - resource for finding needed packages
-#   - Ex: hexpm/elixir:1.13.3-erlang-24.3.4.2-debian-bullseye-20210902-slim
-# 
+#   - https://hub.docker.com/r/hexpm/elixir/tags?name=alpine - for the build image
+#   - https://hub.docker.com/_/alpine/tags - for the release image
+#   - https://pkgs.alpinelinux.org/packages - resource for finding needed packages
+#
 ARG ELIXIR_VERSION=1.20.5
 ARG OTP_VERSION=29.2
-ARG DEBIAN_VERSION=trixie-20261123-slim
+ARG ALPINE_VERSION=3.25.0
 
-ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-${DEBIAN_VERSION}"
-ARG RUNNER_IMAGE="debian:${DEBIAN_VERSION}"
+ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-alpine-${ALPINE_VERSION}"
+ARG RUNNER_IMAGE="alpine:${ALPINE_VERSION}"
 
 # This is our base image for development as well as building the production image:
 FROM ${BUILDER_IMAGE} AS base
 
-# Install node
+# Install node and the build dependencies. NODE_MAJOR pins the Node version
+# (keep in sync with the "engines" expectations of the frontend packages).
 ENV NODE_MAJOR=26
 
-RUN apt-get update && apt-get install -y ca-certificates curl gnupg
-RUN mkdir -p /etc/apt/keyrings  
-RUN curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg
-
-RUN echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_$NODE_MAJOR.x nodistro main" | tee /etc/apt/sources.list.d/nodesource.list
-
-# install build dependencies
-RUN apt-get update && apt-get install -y nodejs \
-  build-essential \
-  inotify-tools \ 
+RUN apk add --no-cache \
+  ca-certificates \
+  curl \
+  "nodejs~=$NODE_MAJOR" \
+  npm \
+  build-base \
+  inotify-tools \
   postgresql-client \
   git \
-  locales \
-  cmake && \
-  apt-get clean && \ 
-  rm -f /var/lib/apt/lists/*_*
+  cmake
 
 # Install pnpm via Corepack (keep in sync with packageManager in assets/package.json).
 # Corepack is no longer bundled with Node 25+, so install it first.
 ENV PNPM_VERSION=12.25.1
 RUN npm install -g corepack && corepack enable && corepack prepare pnpm@$PNPM_VERSION --activate
 
-# Set the locale
-RUN sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen && locale-gen
-
-ENV LANG=en_US.UTF-8
-ENV LANGUAGE=en_US:en
-ENV LC_ALL=en_US.UTF-8
+# Alpine has no glibc locales; C.UTF-8 gives the BEAM a UTF-8 environment
+ENV LANG=C.UTF-8
+ENV LC_ALL=C.UTF-8
 
 # prepare build dir
 WORKDIR /app
@@ -120,15 +108,11 @@ RUN mix release
 # the compiled release and other runtime necessities
 FROM ${RUNNER_IMAGE} AS production
 
-RUN apt-get update -y && apt-get install -y ca-certificates postgresql-client libstdc++6 libncurses6 openssl locales lksctp-tools \
-  && apt-get clean && rm -f /var/lib/apt/lists/*_*
+# postgresql-client provides pg_isready, which bin/server uses to wait for the database
+RUN apk add --no-cache ca-certificates postgresql-client libstdc++ libgcc ncurses-libs openssl
 
-# Set the locale
-RUN sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen && locale-gen
-
-ENV LANG=en_US.UTF-8
-ENV LANGUAGE=en_US:en
-ENV LC_ALL=en_US.UTF-8
+ENV LANG=C.UTF-8
+ENV LC_ALL=C.UTF-8
 
 WORKDIR "/app"
 RUN chown nobody /app
