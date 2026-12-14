@@ -121,6 +121,10 @@ jobs:
           key: ${{ runner.os }}-mix-v5-${{ hashFiles('**/mix.lock') }}
           restore-keys: ${{ runner.os }}-mix-v5
 
+      # make sure deps are present for import_deps in .formatter.exs, even if the cache restore was partial:
+      - run: apk add --no-cache git
+      - run: mix deps.get
+
       - run: mix format --check-formatted
 
   check_mix_sobelow:
