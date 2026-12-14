@@ -4,7 +4,7 @@
   "images": [
     {
       "name": "qrstorage",
-      "image": "ghcr.io/b310-digital/qrstorage",
+      "image": "ghcr.io/kitsteam/qrstorage",
       "requiredPackages": ["ecto_sql", "bootstrap"]
     }
   ]

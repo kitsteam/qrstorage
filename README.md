@@ -88,23 +88,23 @@ mindwendel.
 List the platform image digests of a release:
 
 ```bash
-docker buildx imagetools inspect ghcr.io/b310-digital/qrstorage:v<version>
+docker buildx imagetools inspect ghcr.io/kitsteam/qrstorage:v<version>
 ```
 
 Verify the attestation of one platform image:
 
 ```bash
-gh attestation verify oci://ghcr.io/b310-digital/qrstorage@sha256:<platform digest> \
-  --repo b310-digital/qrstorage \
+gh attestation verify oci://ghcr.io/kitsteam/qrstorage@sha256:<platform digest> \
+  --repo kitsteam/qrstorage \
   --predicate-type https://cyclonedx.org/bom \
-  --signer-workflow b310-digital/qrstorage/.github/workflows/sbom.yml \
+  --signer-workflow kitsteam/qrstorage/.github/workflows/sbom.yml \
   --source-ref refs/tags/v<version>
 ```
 
 Download the SBOMs of a release and scan one with Grype:
 
 ```bash
-gh release download v<version> --repo b310-digital/qrstorage --pattern '*.cdx.json'
+gh release download v<version> --repo kitsteam/qrstorage --pattern '*.cdx.json'
 ```
 
 ```bash
