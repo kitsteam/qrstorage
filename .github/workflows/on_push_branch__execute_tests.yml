@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # we need cmake for fast_sanitize:
-      - run: apk add --no-cache build-base cmake git
+      - run: apk add --no-cache build-base cmake git tar zstd
 
       # install hex:
       - run: mix local.hex --force && mix local.rebar --force
@@ -82,7 +82,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # we need cmake for fast_sanitize:
-      - run: apk add --no-cache build-base cmake git
+      - run: apk add --no-cache build-base cmake git tar zstd
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -110,6 +110,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
 
+      # actions/cache needs GNU tar (busybox tar on alpine fails), git is needed for mix deps.get:
+      - run: apk add --no-cache git tar zstd
+
       # install hex:
       - run: mix local.hex --force && mix local.rebar --force
 
@@ -122,7 +125,6 @@ jobs:
           restore-keys: ${{ runner.os }}-mix-v5
 
       # make sure deps are present for import_deps in .formatter.exs, even if the cache restore was partial:
-      - run: apk add --no-cache git
       - run: mix deps.get
 
       - run: mix format --check-formatted
@@ -139,7 +141,7 @@ jobs:
 
 
         # we need cmake for fast_sanitize:
-      - run: apk add --no-cache build-base cmake git
+      - run: apk add --no-cache build-base cmake git tar zstd
 
       # install hex:
       - run: mix local.hex --force && mix local.rebar --force
