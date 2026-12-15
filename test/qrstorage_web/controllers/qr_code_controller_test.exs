@@ -111,12 +111,15 @@ defmodule QrstorageWeb.QrCodeControllerTest do
         {:ok, "translated text"}
       end)
 
+      test_pid = self()
+
       Qrstorage.Services.ObjectStorage.ObjectStorageServiceMock
       |> expect(:put_object, fn _bucket_name, bucket_path, _file, _opts ->
         assert bucket_path =~
                  ~r/^audio\/tts\/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\.mp3$/
 
         # this regex matches audio/tts/<uuid>.mp3
+        send(test_pid, {:stored_path, bucket_path})
         {:ok, %{status_code: 200, body: mock_file_content}}
       end)
 
@@ -127,6 +130,13 @@ defmodule QrstorageWeb.QrCodeControllerTest do
       qr_code = QrCode |> Repo.get!(id)
       # this field has been used in the past, but is no longer used
       assert qr_code.audio_file == nil
+
+      # the file is stored under a random key that is only linked to the qr code in the database:
+      assert_received {:stored_path, stored_path}
+      assert qr_code.audio_storage_key != nil
+      assert qr_code.audio_storage_key != qr_code.id
+      assert stored_path == "audio/tts/#{qr_code.audio_storage_key}.mp3"
+      refute stored_path =~ qr_code.id
     end
 
     test "audio qr codes are always translated to different language", %{conn: conn} do

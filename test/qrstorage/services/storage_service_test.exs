@@ -152,6 +152,25 @@ defmodule Qrstorage.Services.StorageServiceTest do
     end
   end
 
+  describe "delete with audio_storage_key" do
+    test "uses the storage key instead of the qr code id and falls back to the id for legacy codes" do
+      key = Ecto.UUID.generate()
+
+      Qrstorage.Services.ObjectStorage.ObjectStorageServiceMock
+      |> expect(:delete_all_objects, fn _bucket_name, files_to_delete ->
+        assert files_to_delete == ["audio/recording/#{key}.webm", "audio/recording/legacy.webm"]
+        {:ok, [%{body: "ok"}]}
+      end)
+
+      qr_codes = [
+        %QrCode{id: "1", audio_file_type: "audio/webm", audio_storage_key: key},
+        %QrCode{id: "legacy", audio_file_type: "audio/webm"}
+      ]
+
+      assert StorageService.delete_recordings(qr_codes) == {:ok}
+    end
+  end
+
   describe "get_tts/2" do
     test "get_tts/2 with a 200 result from the object storage service returns :ok" do
       mock_file_content = "binary file content"

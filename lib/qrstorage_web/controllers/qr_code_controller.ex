@@ -119,7 +119,7 @@ defmodule QrstorageWeb.QrCodeController do
   end
 
   defp send_file(conn, qr_code) do
-    case StorageService.get_file_by_type(qr_code.id, qr_code.audio_file_type, qr_code.content_type) do
+    case StorageService.get_file_by_type(QrCode.storage_key(qr_code), qr_code.audio_file_type, qr_code.content_type) do
       {:ok, audio_file} ->
         audio_file_type =
           case qr_code.audio_file_type do
