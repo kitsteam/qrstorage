@@ -52,7 +52,7 @@ defmodule Qrstorage.MixProject do
       {:timex, "4.0.0"},
       {:jason, "1.4.5"},
       {:plug_cowboy, "2.9.0"},
-      {:cowboy, "2.21.0"},
+      {:cowboy, "2.22.0"},
       {:oban, "2.24.2"},
       {:fast_sanitize, "0.2.3"},
       {:fast_html, "2.5.0"},
