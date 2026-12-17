@@ -61,6 +61,52 @@ Watch out that this content security policy will block live reload in developmen
 
 It is possible to store images base 64 encoded in the database. Since this is not very efficient, this should not be used for large image sizes or for qr codes with a lot of traffic. The default limit for a text qr code is 2MB. To change this, change `QR_CODE_MAX_UPLOAD_LENGTH`. We automatically add a buffer to account for deltas as well as overhead.
 
+### Verifying the image SBOM
+
+Every release attaches a signed CycloneDX SBOM per platform image, such as
+`qrstorage-linux-amd64.cdx.json`. The SBOM is configured in
+`.github/sbom.json`. A fork gets no SBOM until it sets `images[].image` and
+`supplier` there to its own values. Images built from a push to `main` have no
+SBOM.
+
+The SBOM lists:
+
+- the packages of the runtime image
+- the production Hex packages, Erlang/OTP and Elixir
+- the production frontend packages
+
+The image build writes the Hex packages to
+`/usr/share/qrstorage/qrstorage-backend.cdx.json` with `mix sbom.cyclonedx`.
+The build writes the frontend packages to `qrstorage-frontend.cdx.json` in the same
+folder with `pnpm sbom`. The scan reads both files from the image. The SBOM
+contains no email addresses.
+
+List the platform image digests of a release:
+
+```bash
+docker buildx imagetools inspect ghcr.io/kitsteam/qrstorage:v<version>
+```
+
+Verify the attestation of one platform image:
+
+```bash
+gh attestation verify oci://ghcr.io/kitsteam/qrstorage@sha256:<platform digest> \
+  --repo kitsteam/qrstorage \
+  --predicate-type https://cyclonedx.org/bom \
+  --signer-workflow kitsteam/qrstorage/.github/workflows/sbom.yml \
+  --source-ref refs/tags/v<version>
+```
+
+Download the SBOMs of a release and scan one with Grype:
+
+```bash
+gh release download v<version> --repo kitsteam/qrstorage --pattern '*.cdx.json'
+```
+
+```bash
+grype sbom:qrstorage-linux-amd64.cdx.json
+```
+
 ### Additonal licence
 
 The qrstorage [logo](https://thenounproject.com/icon/860830/) in this repo – created by [Hopkins](https://thenounproject.com/hopkins81) – is licenced under [CC BY 3.0 Unported](https://creativecommons.org/licenses/by/3.0/).

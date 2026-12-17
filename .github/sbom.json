@@ -1,0 +1,11 @@
+{
+  "supplier": { "name": "kitsteam", "url": "https://kits.blog" },
+  "license": "AGPL-3.0-only",
+  "images": [
+    {
+      "name": "qrstorage",
+      "image": "ghcr.io/kitsteam/qrstorage",
+      "requiredPackages": ["ecto_sql", "bootstrap"]
+    }
+  ]
+}

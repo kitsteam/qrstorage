@@ -32,6 +32,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      image: ${{ steps.digest.outputs.image }}
 
     steps:
       - name: Checkout repository
@@ -53,6 +55,7 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
 
       - name: Build and push Docker image
+        id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           platforms: linux/amd64
@@ -60,3 +63,27 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+      # The SBOM workflow attests by digest, so a tag moved later cannot
+      # point the attestation at another image.
+      - name: Read the image digest
+        id: digest
+        env:
+          IMAGE_REF: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::Unexpected digest: $DIGEST"; exit 1; }
+          echo "image=${IMAGE_REF}@${DIGEST}" >> "$GITHUB_OUTPUT"
+
+  # Only a published release gets an SBOM. The image of a push to main has none.
+  sbom:
+    needs: build-and-push-image
+    if: github.event_name == 'release'
+    permissions:
+      contents: write
+      packages: read
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/sbom.yml # zizmor: ignore[self-repository]
+    with:
+      digest: ${{ needs.build-and-push-image.outputs.image }}
