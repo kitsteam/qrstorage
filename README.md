@@ -81,10 +81,6 @@ The build writes the frontend packages to `qrstorage-frontend.cdx.json` in the s
 folder with `pnpm sbom`. The scan reads both files from the image. The SBOM
 contains no email addresses.
 
-`.github/workflows/sbom.yml`, `.github/actions/sbom-attest/action.yml` and the
-jq filters in `.github/scripts/sbom/` are identical to the files in
-mindwendel.
-
 List the platform image digests of a release:
 
 ```bash

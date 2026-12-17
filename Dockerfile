@@ -129,9 +129,10 @@ RUN MIX_ENV=dev mix deps.get --only dev \
   && MIX_ENV=dev mix sbom.cyclonedx --only prod --no-enhance-metadata \
     --no-vulnerabilities --output /tmp/qrstorage-backend.raw.cdx.json \
   && jq 'del(.metadata.component.group, .components[].group)' \
-    /tmp/qrstorage-backend.raw.cdx.json \
-    | jq -f /tmp/strip-emails.jq > /sbom-manifests/qrstorage-backend.cdx.json \
-  && rm /tmp/qrstorage-backend.raw.cdx.json
+    /tmp/qrstorage-backend.raw.cdx.json > /tmp/qrstorage-backend.cdx.json \
+  && jq -f /tmp/strip-emails.jq /tmp/qrstorage-backend.cdx.json \
+    > /sbom-manifests/qrstorage-backend.cdx.json \
+  && rm /tmp/qrstorage-backend.raw.cdx.json /tmp/qrstorage-backend.cdx.json
 
 # start a new build stage so that the final image will only contain
 # the compiled release and other runtime necessities
