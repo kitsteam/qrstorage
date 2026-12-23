@@ -31,6 +31,10 @@ Use this only for development and make sure not to commit the file to the reposi
 
 - Start developing
 
+### Production
+
+- `RELEASE_COOKIE` is required, the release does not start without it. Generate a secret value, e.g. with `openssl rand -hex 32`. In a cluster, all nodes need the same value.
+
 ### Localization
 
 Currently, there are two language files available, german ("de") and english ("en"). To set the default_locale, you can set QR_DEFAULT_LOCALE. The default is german.
