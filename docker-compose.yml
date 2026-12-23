@@ -32,6 +32,8 @@ services:
       # - Use `openssl rand -base64 64 | head -c 64` on a normal unix system
       # You can override this in `docker-compose.override.yml`
       SECRET_KEY_BASE: "this_secret_key_base_needs_to_have_a_length_of_at_least_64_characters_like_this_one!"
+      # Example for development, generate one for production with `openssl rand -hex 32`
+      RELEASE_COOKIE: "qrstorage-dev-cookie"
       URL_HOST: localhost
       URL_SCHEME: http
       URL_PORT: "4000"
