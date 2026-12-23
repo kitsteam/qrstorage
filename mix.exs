@@ -53,7 +53,7 @@ defmodule Qrstorage.MixProject do
       {:jason, "1.4.5"},
       {:plug_cowboy, "2.9.0"},
       {:cowboy, "2.22.0"},
-      {:oban, "2.24.2"},
+      {:oban, "2.24.3"},
       {:fast_sanitize, "0.2.3"},
       {:fast_html, "2.5.0"},
       {:mox, "1.3.2", only: :test},
