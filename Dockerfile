@@ -138,8 +138,11 @@ RUN MIX_ENV=dev mix deps.get --only dev \
 # the compiled release and other runtime necessities
 FROM ${RUNNER_IMAGE} AS production
 
+# The upgrade installs the patched BusyBox packages, because the base image still
+# contains the release before the security fixes.
 # postgresql-client provides pg_isready, which bin/server uses to wait for the database
-RUN apk add --no-cache ca-certificates postgresql-client libstdc++ libgcc ncurses-libs openssl
+RUN apk upgrade --no-cache busybox busybox-binsh ssl_client \
+  && apk add --no-cache ca-certificates postgresql-client libstdc++ libgcc ncurses-libs openssl
 
 ENV LANG=C.UTF-8
 ENV LC_ALL=C.UTF-8
