@@ -62,7 +62,7 @@ defmodule Qrstorage.MixProject do
       {:ex_aws_s3, "2.6.1"},
       {:sweet_xml, "0.7.5"},
       {:cloak, "1.1.4"},
-      {:sobelow, "0.19.0", only: [:dev, :test], runtime: false},
+      {:sobelow, "0.20.0", only: [:dev, :test], runtime: false},
       {:sbom, "0.12.1", only: :dev, runtime: false},
       {:deepl_ex, "0.4.0"},
       {:tesla, "1.23.0"},
