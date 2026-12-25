@@ -66,7 +66,7 @@ defmodule Qrstorage.MixProject do
       {:sbom, "0.12.1", only: :dev, runtime: false},
       {:deepl_ex, "0.4.0"},
       {:tesla, "1.23.0"},
-      {:hackney, "4.14.1"},
+      {:hackney, "4.15.0"},
       {:tzdata, "1.2.2"},
       {:ex_url, "2.0.3"}
     ]
